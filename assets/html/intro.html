@@ -1,0 +1,65 @@
+<!-- Global Fixed Midnight Sky, Nebula & Starfield Canvas -->
+<div class="ny-sky-layer" aria-hidden="true">
+  <div class="ny-nebula ny-nebula--pink"></div>
+  <div class="ny-nebula ny-nebula--lavender"></div>
+  <div class="ny-nebula ny-nebula--gold"></div>
+</div>
+<canvas class="ny-star-canvas" aria-hidden="true"></canvas>
+<div class="ny-vignette" aria-hidden="true"></div>
+<div class="ny-burst-layer" aria-hidden="true"></div>
+<div class="ny-warp-flash" aria-hidden="true"></div>
+
+<!-- Minimal Floating Top HUD -->
+<div class="ny-hud">
+  <div class="ny-hud-pill" title="Hidden surprises discovered">
+    <span class="ny-secret-dots" aria-label="Hidden surprises progress">
+      <span class="ny-secret-dot" aria-hidden="true"></span>
+      <span class="ny-secret-dot" aria-hidden="true"></span>
+      <span class="ny-secret-dot" aria-hidden="true"></span>
+    </span>
+    <span class="ny-secret-count-label">0/3</span>
+  </div>
+
+  <button type="button" class="ny-hud-pill ny-sound-btn is-on" data-action="toggle-sound" aria-pressed="true" aria-label="Sound always on">
+    <span class="ny-sound-bars" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </span>
+    <span class="ny-sound-label">Sound On</span>
+  </button>
+</div>
+
+<!-- Delicate Scroll Progress Rail -->
+<div class="ny-progress-rail" aria-hidden="true">
+  <div class="ny-progress-fill"></div>
+</div>
+
+<!-- Secret #1: Tiny Floating Heart -->
+<button type="button" class="ny-floating-secret-heart" data-action="secret-heart" aria-label="Open a tiny hidden note" title="Wait... what's this little heart?">
+  <span aria-hidden="true">💜</span>
+</button>
+
+<!-- Soft Glass Toast -->
+<div class="ny-toast" role="status" aria-live="polite"></div>
+
+<!-- ACT I: Introduction Experience -->
+<section class="ny-intro" aria-label="Welcome">
+  <div class="ny-moon-wrap" aria-hidden="true">
+    <div class="ny-moon-halo"></div>
+    <div class="ny-moon-ring"></div>
+    <div class="ny-moon"></div>
+  </div>
+
+  <div class="ny-intro-content">
+    <p class="ny-intro-kicker">MIDNIGHT · {{YEAR_LABEL}}</p>
+    <h1 class="ny-intro-greeting">
+      {{INTRO_GREETING}}<span class="ny-intro-heart" aria-hidden="true">👀</span>
+    </h1>
+    <p class="ny-intro-sub">{{INTRO_SUBTITLE}}</p>
+    <div class="ny-intro-cta-wrap">
+      <button type="button" class="ny-primary-cta" data-action="enter">
+        <span>{{INTRO_CTA}}</span>
+      </button>
+    </div>
+    <p class="ny-intro-sound-hint">{{INTRO_SOUND_HINT}}</p>
+  </div>
+</section>

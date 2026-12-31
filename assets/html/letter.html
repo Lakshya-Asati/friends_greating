@@ -1,0 +1,57 @@
+<!-- ACT IV: Wishes Letter & Hidden Surprises -->
+<section class="ny-scene ny-letter-scene" aria-label="New Year Wishes Letter">
+  <div class="ny-letter-header ny-reveal">
+    <p class="ny-eyebrow">{{LETTER_EYEBROW}}</p>
+    <h2 class="ny-section-title">{{LETTER_TITLE}}</h2>
+  </div>
+
+  <article class="ny-letter-card">
+    <p class="ny-letter-salutation ny-reveal">{{LETTER_SALUTATION}}</p>
+    {{LETTER_PARAGRAPHS_HTML}}
+    <div class="ny-letter-signature ny-reveal">
+      <p class="ny-sig-lead">{{LETTER_SIG_LEAD}}</p>
+      <p class="ny-sig-name">{{LETTER_SIG_NAME}}</p>
+    </div>
+  </article>
+
+  <!-- Secret #2: "One more surprise?" -->
+  <div class="ny-surprise-wrap ny-reveal">
+    <button type="button" class="ny-glass-pill" data-action="toggle-surprise">
+      <span>✨ {{SECRET_BTN_LABEL}}</span>
+    </button>
+
+    <div class="ny-surprise-panel">
+      <div class="ny-secret-card">
+        <p class="ny-eyebrow">{{SECRET_BTN_EYEBROW}}</p>
+        <h3 class="ny-secret-card-title">{{SECRET_BTN_TITLE}}</h3>
+        <p class="ny-secret-card-body">{{SECRET_BTN_MESSAGE}}</p>
+
+        <div class="ny-tiny-notes">
+          {{SECRET_BTN_NOTES_HTML}}
+        </div>
+
+        <button type="button" class="ny-primary-cta" data-action="redeem-hug">
+          <span>☕ {{SECRET_BTN_BONUS}}</span>
+        </button>
+        <p class="ny-hug-status" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Secret #3: Hidden Final Explorer Message -->
+  <div class="ny-final-secret-slot ny-reveal">
+    <div class="ny-final-secret-teaser">
+      <span aria-hidden="true">✦</span>
+      <span>One last secret unlocks as you keep exploring...</span>
+    </div>
+
+    <div class="ny-final-secret-revealed">
+      <div class="ny-secret-card">
+        <p class="ny-eyebrow">{{SECRET_FINAL_EYEBROW}}</p>
+        <h3 class="ny-secret-card-title">{{SECRET_FINAL_TITLE}}</h3>
+        <p class="ny-secret-card-body">{{SECRET_FINAL_MESSAGE}}</p>
+        <p class="ny-memories-sub">{{SECRET_FINAL_FOOTER}}</p>
+      </div>
+    </div>
+  </div>
+</section>

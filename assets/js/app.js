@@ -1,720 +1,576 @@
 /* ==========================================================================
-   NEW YEAR 2027 — INTERACTIVE EXPERIENCE ENGINE
-   Zero-rerun client-side interactivity, GSAP motion & personalisation binder.
+   app.js — Streamlit Components v2 Orchestrator for Tina's New Year Universe
+   Idempotent across reruns, cleans up all observers/listeners/canvases cleanly.
    ========================================================================== */
-(function () {
-  "use strict";
 
-  const configEl = document.getElementById("ny-config");
-  const CONFIG = configEl ? JSON.parse(configEl.textContent || "{}") : {};
+export default function (component) {
+  const { data, parentElement, setStateValue } = component;
+  const root = parentElement.querySelector('.ny-root');
+  if (!root) return;
 
-  if (CONFIG.ambientAudioData && window.NYAudio) {
-    window.NYAudio.setAmbientSource(CONFIG.ambientAudioData);
+  // Prevent double-binding if Streamlit re-invokes with updated data on the same DOM
+  if (root.dataset.nyBound === 'true') {
+    return;
   }
+  root.dataset.nyBound = 'true';
 
-  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  const FUNNY_QUOTES = (Array.isArray(CONFIG.quotes) && CONFIG.quotes.length > 0)
-    ? CONFIG.quotes
-    : [
-        "Real friends don't judge you for your bad decisions… they take screenshots for future blackmail.",
-        "Our friendship is 20% deep life talks, 30% memes, and 50% figuring out what to eat.",
-        "Thank you for never asking 'why are you like this?' and instead joining in.",
-        "You're the reason I check my phone with a smile and immediately regret it.",
-        "If we were on a reality show, the editors would have to cut half our jokes for legal reasons.",
-        "Good friends bring you peace. Best friends bring you peace *and* top-tier chaos.",
-        "Another year survived without becoming responsible adults. Absolute legend behavior.",
-        "We share one single brain cell, and honestly, it's doing its best.",
-        "Friendship is silently agreeing never to tell anyone what happened that one night.",
-        "May our 2027 bank accounts finally match the audacity of our weekend plans.",
-        "I love that we can go days without talking and pick up right where we left off—insulting each other.",
-        "You're proof that Wi-Fi and caffeine can technically sustain a friendship forever.",
-        "Plot twist of 2026: we somehow stayed sane. Wait… did we?",
-        "Here's to the people who turned my 'quick update' into a 2-hour documentary.",
-        "10/10 would tolerate your nonsense in the next decade too.",
-        "Your notifications are the only ones I don't swipe away immediately. Frame that."
-      ];
-
-  const APPRECIATION_ICONS = ["🤪", "💬", "✨", "🚀", "🥂", "🌙", "💫", "❤️"];
-  const ROAST_REACTIONS = [
-    { key: "dead", label: "💀 Too real" },
-    { key: "4k", label: "😭 Caught in 4K" },
-    { key: "cap", label: "🧢 Cap" }
-  ];
-
-  // Utility helpers
-  const $ = (id) => document.getElementById(id);
-
-  function showToast(msg) {
-    const t = $("toast");
-    if (!t) return;
-    t.textContent = msg;
-    t.classList.add("show");
-    clearTimeout(t._timer);
-    t._timer = setTimeout(() => t.classList.remove("show"), 2600);
-  }
-
-  function copyText(text, successMsg = "Copied to clipboard ✨") {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
-    } else {
-      fallbackCopy(text, successMsg);
-    }
-  }
-
-  function fallbackCopy(text, successMsg) {
+  const STORAGE_KEY = 'friends_ny_2027_state_v1';
+  const loadSaved = () => {
     try {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-      showToast(successMsg);
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
     } catch {
-      showToast("Copy unavailable — grab it from the Customize menu");
+      return {};
     }
-  }
+  };
+  const savedLocal = loadSaved();
+  const initial = (data && data.state) || {};
 
-  function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined && text !== null) node.textContent = String(text);
-    return node;
-  }
+  const state = {
+    entered: Boolean(initial.entered || savedLocal.entered),
+    envelopeOpened: Boolean(initial.envelope_opened || savedLocal.envelopeOpened),
+    revealSeen: Boolean(initial.reveal_seen || savedLocal.revealSeen),
+    letterSeen: Boolean(initial.letter_seen || savedLocal.letterSeen),
+    finaleSeen: Boolean(initial.finale_seen || savedLocal.finaleSeen),
+    secret1: Boolean(initial.secret_heart_found || savedLocal.secret1),
+    secret2: Boolean(initial.secret_button_found || savedLocal.secret2),
+    secret3: Boolean(initial.secret_final_found || savedLocal.secret3),
+    hugRedeemed: Boolean(savedLocal.hugRedeemed),
+    heartTaps: Number(savedLocal.heartTaps || 0),
+  };
 
-  // ------------------------------------------------------------------
-  // 1. HYDRATE DYNAMIC CONTENT (safe textContent binding)
-  // ------------------------------------------------------------------
-  function hydrateContent() {
-    const friendName = CONFIG.friendName || "You Legends";
-    const senderName = CONFIG.senderName || "Your Friend";
-    const personalGreeting = CONFIG.personalGreeting || "";
+  const persistLocal = () => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // Ignore storage quota / privacy mode
+    }
+  };
 
-    if ($("opening-for")) $("opening-for").textContent = `Prepared for ${friendName} • From ${senderName}`;
-    if ($("hero-recipient")) $("hero-recipient").textContent = `For ${friendName} ✨`;
-    if ($("hero-greeting")) {
-      if (personalGreeting.trim()) {
-        $("hero-greeting").textContent = personalGreeting;
-        $("hero-greeting").style.display = "block";
-      } else {
-        $("hero-greeting").style.display = "none";
+  const syncPython = (key, value) => {
+    try {
+      if (typeof setStateValue === 'function') {
+        setStateValue(key, value);
       }
+    } catch {
+      // Ignore if disconnected
     }
+  };
 
-    // Appreciation cards
-    const appGrid = $("appreciation-grid");
-    if (appGrid) {
-      appGrid.innerHTML = "";
-      const messages = Array.isArray(CONFIG.appreciation) ? CONFIG.appreciation : [];
-      messages.forEach((msg, i) => {
-        const card = el("article", "glass-card reveal-item");
-        const top = el("div", "card-top-row");
-        top.appendChild(el("span", "card-icon-badge", APPRECIATION_ICONS[i % APPRECIATION_ICONS.length]));
-        top.appendChild(el("span", "card-index", String(i + 1).padStart(2, "0")));
-        card.appendChild(top);
-        card.appendChild(el("p", "card-quote", msg));
-        card.appendChild(el("div", "card-foot-line"));
+  // Cleanup registry
+  const cleanups = [];
+  const on = (el, evt, fn, opts) => {
+    if (!el) return;
+    el.addEventListener(evt, fn, opts);
+    cleanups.push(() => el.removeEventListener(evt, fn, opts));
+  };
 
-        // Interactive cursor spotlight glow
-        card.addEventListener("pointermove", (e) => {
-          const rect = card.getBoundingClientRect();
-          card.style.setProperty("--mx", `${((e.clientX - rect.left) / rect.width) * 100}%`);
-          card.style.setProperty("--my", `${((e.clientY - rect.top) / rect.height) * 100}%`);
-        });
-        appGrid.appendChild(card);
-      });
+  // Engines
+  const audio = window.NYAudio ? new window.NYAudio() : null;
+  const skyCanvas = root.querySelector('.ny-star-canvas');
+  const sky = skyCanvas && window.NYSkyCanvas ? new window.NYSkyCanvas(skyCanvas) : null;
+  const fwCanvas = root.querySelector('.ny-fireworks-canvas');
+  const fireworks = fwCanvas && window.NYFireworks ? new window.NYFireworks(fwCanvas, audio) : null;
+
+  // Core DOM refs
+  const burstLayer = root.querySelector('.ny-burst-layer');
+  const toastEl = root.querySelector('.ny-toast');
+  const warpEl = root.querySelector('.ny-warp-flash');
+  const enterBtn = root.querySelector('[data-action="enter"]');
+  const soundBtn = root.querySelector('[data-action="toggle-sound"]');
+  const progressFill = root.querySelector('.ny-progress-fill');
+  const envelopeScene = root.querySelector('.ny-envelope-scene');
+  const envelopeEl = root.querySelector('.ny-envelope');
+  const replayEnvBtn = root.querySelector('[data-action="replay-envelope"]');
+  const goRevealBtn = root.querySelector('[data-action="go-reveal"]');
+  const revealScene = root.querySelector('.ny-reveal-scene');
+  const countdownEl = root.querySelector('.ny-countdown-overlay');
+  const replayFwBtn = root.querySelector('[data-action="replay-fireworks"]');
+  const goLetterBtn = root.querySelector('[data-action="go-letter"]');
+  const secretHeartBtn = root.querySelector('[data-action="secret-heart"]');
+  const secretModal = root.querySelector('#ny-secret-modal');
+  const surpriseBtn = root.querySelector('[data-action="toggle-surprise"]');
+  const surprisePanel = root.querySelector('.ny-surprise-panel');
+  const hugBtn = root.querySelector('[data-action="redeem-hug"]');
+  const hugStatus = root.querySelector('.ny-hug-status');
+  const finalSecretSlot = root.querySelector('.ny-final-secret-slot');
+  const finaleScene = root.querySelector('.ny-finale-scene');
+  const finalHeartBtn = root.querySelector('[data-action="final-heart"]');
+  const finalWhisper = root.querySelector('.ny-final-whisper');
+  const finalCount = root.querySelector('.ny-final-count');
+  const replayAllBtn = root.querySelector('[data-action="replay-all"]');
+  const secretDots = Array.from(root.querySelectorAll('.ny-secret-dot'));
+  const secretCountLabel = root.querySelector('.ny-secret-count-label');
+
+  let toastTimer = null;
+  const showToast = (msg, duration = 3200) => {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), duration);
+  };
+
+  // Lightweight CSS particle burst
+  const burstParticles = (x, y, count = 14, emojis = ['✨', '🎉', '💜', '💙', '⭐']) => {
+    if (!burstLayer) return;
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement('span');
+      p.className = 'ny-burst-particle';
+      p.textContent = emojis[i % emojis.length];
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+      const dist = 60 + Math.random() * 120;
+      p.style.setProperty('--x0', `${x}px`);
+      p.style.setProperty('--y0', `${y}px`);
+      p.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+      p.style.setProperty('--dy', `${Math.sin(angle) * dist - 30}px`);
+      p.style.setProperty('--rot', `${(Math.random() - 0.5) * 110}deg`);
+      p.style.setProperty('--dur', `${1.2 + Math.random() * 0.8}s`);
+      p.style.fontSize = `${13 + Math.random() * 10}px`;
+      frag.appendChild(p);
+      setTimeout(() => p.remove(), 2200);
     }
+    burstLayer.appendChild(frag);
+  };
 
-    // Core Memories
-    const memWrap = $("memories-wrap");
-    const memList = $("memories-list");
-    const memories = Array.isArray(CONFIG.memories) ? CONFIG.memories.filter((m) => String(m).trim()) : [];
-    if (memWrap && memList) {
-      if (memories.length) {
-        memWrap.style.display = "block";
-        memList.innerHTML = "";
-        memories.forEach((m) => {
-          memList.appendChild(el("span", "memory-chip", m));
-        });
-      } else {
-        memWrap.style.display = "none";
-      }
+  // Update secret constellation tracker
+  const updateSecretHUD = () => {
+    const flags = [state.secret1, state.secret2, state.secret3];
+    const total = flags.filter(Boolean).length;
+    flags.forEach((found, idx) => {
+      if (secretDots[idx]) secretDots[idx].classList.toggle('is-found', found);
+    });
+    if (secretCountLabel) {
+      secretCountLabel.textContent = total === 3 ? '3/3 ✨' : `${total}/3`;
     }
-
-    // Roast Cards (3D Flip)
-    const roastGrid = $("roast-grid");
-    if (roastGrid) {
-      roastGrid.innerHTML = "";
-      const roasts = Array.isArray(CONFIG.roasts) ? CONFIG.roasts : [];
-      roasts.forEach((roastText, i) => {
-        const card = el("div", "roast-card reveal-item");
-        card.setAttribute("role", "button");
-        card.setAttribute("tabindex", "0");
-        card.setAttribute("aria-label", `Reveal roast ${i + 1}`);
-
-        const inner = el("div", "roast-inner");
-
-        // Front face
-        const front = el("div", "roast-face roast-front");
-        front.appendChild(el("span", "roast-stamp", `CLASSIFIED #${String(i + 1).padStart(2, "0")}`));
-        front.appendChild(el("div", "roast-lock-emoji", "🔥"));
-        front.appendChild(el("div", "roast-front-cta", "Tap to unseal the truth"));
-
-        // Back face
-        const back = el("div", "roast-face roast-back");
-        const bTop = el("div", "roast-back-top");
-        bTop.appendChild(el("span", "", `ROAST ${String(i + 1).padStart(2, "0")}`));
-        const spice = "🌶️".repeat(Math.min(3, (i % 3) + 1));
-        bTop.appendChild(el("span", "", spice));
-        back.appendChild(bTop);
-        back.appendChild(el("p", "roast-text", roastText));
-
-        const reactRow = el("div", "roast-reactions");
-        ROAST_REACTIONS.forEach((r) => {
-          const btn = el("button", "react-btn", r.label);
-          btn.type = "button";
-          btn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            btn.classList.toggle("reacted");
-            if (window.NYAudio) window.NYAudio.playPop();
-            if (window.NYCanvas) {
-              const rect = btn.getBoundingClientRect();
-              window.NYCanvas.celebrateConfetti(14, rect.left + rect.width / 2, rect.top);
-            }
-            showToast(r.key === "cap" ? "Nice try, zero cap detected 🧢" : "Facts were spoken 💀");
-          });
-          reactRow.appendChild(btn);
-        });
-        back.appendChild(reactRow);
-
-        inner.appendChild(front);
-        inner.appendChild(back);
-        card.appendChild(inner);
-
-        const toggleFlip = () => {
-          const nowFlipped = card.classList.toggle("flipped");
-          if (window.NYAudio) window.NYAudio.playFlip();
-          if (nowFlipped && window.NYCanvas) {
-            const rect = card.getBoundingClientRect();
-            window.NYCanvas.celebrateConfetti(12, rect.left + rect.width / 2, rect.top + rect.height / 2);
-          }
-          updateRoastCounter();
-        };
-
-        card.addEventListener("click", toggleFlip);
-        card.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            toggleFlip();
-          }
-        });
-        roastGrid.appendChild(card);
-      });
-      updateRoastCounter();
+    if (secretHeartBtn) {
+      secretHeartBtn.classList.toggle('is-found', state.secret1);
     }
-
-    // Awards Ceremony Grid
-    const awardsGrid = $("awards-grid");
-    if (awardsGrid) {
-      awardsGrid.innerHTML = "";
-      const awards = Array.isArray(CONFIG.awards) ? CONFIG.awards : [];
-      awards.forEach((aw, i) => {
-        const card = el("div", "award-card reveal-item");
-        card.setAttribute("role", "button");
-        card.setAttribute("tabindex", "0");
-        card.setAttribute("aria-label", `Reveal award winner for ${aw.title}`);
-
-        card.appendChild(el("div", "award-spotlight"));
-        card.appendChild(el("div", "trophy-ring", aw.emoji || "🏆"));
-        card.appendChild(el("div", "award-cat", `AWARD ${String(i + 1).padStart(2, "0")} • 2027`));
-        card.appendChild(el("h3", "award-title", aw.title || "Legend Award"));
-
-        const slot = el("div", "award-winner-slot");
-        slot.appendChild(el("div", "winner-placeholder", "✨ Tap to unveil winner"));
-
-        const winBox = el("div", "winner-revealed");
-        winBox.appendChild(el("span", "winner-badge", "AND THE WINNER IS..."));
-        winBox.appendChild(el("span", "winner-name", aw.winner || friendName));
-        if (aw.note) winBox.appendChild(el("span", "winner-note", aw.note));
-        slot.appendChild(winBox);
-        card.appendChild(slot);
-
-        const revealAward = () => {
-          const already = card.classList.contains("revealed");
-          card.classList.toggle("revealed");
-          if (!already) {
-            if (window.NYAudio) window.NYAudio.playTrophy();
-            if (window.NYCanvas) {
-              const rect = card.getBoundingClientRect();
-              window.NYCanvas.celebrateConfetti(26, rect.left + rect.width / 2, rect.top + 40);
-            }
-          } else if (window.NYAudio) {
-            window.NYAudio.playFlip();
-          }
-          updateAwardCounter();
-        };
-
-        card.addEventListener("click", revealAward);
-        card.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            revealAward();
-          }
-        });
-        awardsGrid.appendChild(card);
-      });
-      updateAwardCounter();
+    if (finalSecretSlot && state.secret3) {
+      finalSecretSlot.classList.add('is-unlocked');
     }
+  };
 
-    // Secret Envelope Message
-    if ($("secret-note-text")) {
-      $("secret-note-text").textContent =
-        CONFIG.secretNote ||
-        "Plot twist: behind every single roast on this page is someone who genuinely appreciates you more than they ever say out loud. Thank you for making 2026 lighter, louder, and unforgettable. Here's to us in 2027! ❤️";
+  const checkUnlockFinalSecret = () => {
+    if (state.secret3) return;
+    const exploredEnough =
+      (state.secret1 && state.secret2) ||
+      (state.envelopeOpened && state.letterSeen && state.finaleSeen);
+    if (exploredEnough) {
+      state.secret3 = true;
+      persistLocal();
+      syncPython('secret_final_found', true);
+      updateSecretHUD();
+      if (finalSecretSlot) finalSecretSlot.classList.add('is-unlocked');
+      if (audio) audio.secretFound();
+      showToast('A hidden final message just unlocked below ✨', 4200);
     }
+  };
 
-    // Final Custom Note & Signature
-    if ($("finale-custom-note")) {
-      const note = (CONFIG.finalNote || "").trim();
-      if (note) {
-        $("finale-custom-note").textContent = note;
-        $("finale-custom-note").style.display = "block";
-      } else {
-        $("finale-custom-note").style.display = "none";
-      }
+  // Detect Streamlit's active scroll container gracefully
+  const getScroller = () => {
+    const candidates = [
+      document.querySelector('[data-testid="stAppViewContainer"]'),
+      document.querySelector('[data-testid="stMain"]'),
+      document.scrollingElement,
+      document.documentElement,
+    ].filter(Boolean);
+    for (const el of candidates) {
+      if (el.scrollHeight > el.clientHeight + 20) return el;
     }
-    if ($("finale-signature")) {
-      $("finale-signature").textContent = `— Always cheering for you, ${senderName}`;
+    return document.scrollingElement || document.documentElement;
+  };
+
+  const scrollToTop = (behavior = 'smooth') => {
+    window.scrollTo({ top: 0, behavior });
+    const scroller = getScroller();
+    if (scroller && typeof scroller.scrollTo === 'function') {
+      scroller.scrollTo({ top: 0, behavior });
     }
+  };
+
+  // Scroll progress rail
+  const updateScrollProgress = () => {
+    if (!progressFill) return;
+    const scroller = getScroller();
+    const scrollTop = Math.max(window.scrollY || 0, scroller ? scroller.scrollTop || 0 : 0);
+    const max = Math.max(
+      1,
+      scroller ? scroller.scrollHeight - (scroller.clientHeight || window.innerHeight) : document.documentElement.scrollHeight - window.innerHeight
+    );
+    const ratio = Math.min(1, Math.max(0, scrollTop / max));
+    progressFill.style.transform = `scaleY(${ratio})`;
+  };
+  on(window, 'scroll', updateScrollProgress, { passive: true });
+  on(document.querySelector('[data-testid="stAppViewContainer"]'), 'scroll', updateScrollProgress, { passive: true });
+  on(document.querySelector('[data-testid="stMain"]'), 'scroll', updateScrollProgress, { passive: true });
+  updateScrollProgress();
+
+  // Keep exact vertical breathing room above the envelope so the full letter
+  // never overlaps the heading at any screen size or font scale
+  const envelopeStage = root.querySelector('.ny-envelope-stage');
+  const envelopeLetter = envelopeEl ? envelopeEl.querySelector('.ny-env-letter') : null;
+  const syncEnvelopeSpace = () => {
+    if (!envelopeStage || !envelopeLetter || !envelopeEl) return;
+    if (envelopeEl.classList.contains('is-open')) {
+      const envH = envelopeEl.getBoundingClientRect().height || 260;
+      const letterH = envelopeLetter.offsetHeight || 240;
+      const liftY = Math.round(envH * 0.9 + 22);
+      envelopeLetter.style.transform = `translate3d(0, -${liftY}px, 0) scale(1)`;
+      envelopeStage.style.paddingTop = `${Math.ceil(letterH + 48)}px`;
+    } else {
+      envelopeLetter.style.transform = '';
+      envelopeStage.style.paddingTop = '';
+    }
+  };
+  on(window, 'resize', syncEnvelopeSpace, { passive: true });
+
+  // Apply saved state smoothly on load
+  if (state.entered) {
+    root.classList.remove('ny-locked');
+    root.classList.add('ny-unlocked');
+  }
+  if (state.envelopeOpened && envelopeEl && envelopeScene) {
+    envelopeEl.classList.add('is-open');
+    envelopeScene.classList.add('has-opened');
+    requestAnimationFrame(syncEnvelopeSpace);
+  }
+  if (state.revealSeen && revealScene) {
+    revealScene.classList.add('is-celebrating');
+  }
+  if (state.secret2 && surprisePanel) {
+    surprisePanel.classList.add('is-open');
+  }
+  if (state.hugRedeemed && hugStatus && data && data.hug_redeemed) {
+    hugStatus.textContent = data.hug_redeemed;
+  }
+  updateSecretHUD();
+
+  // Auto-unlock audio on first user gesture so sound stays on seamlessly
+  if (audio) {
+    on(document, 'pointerdown', () => audio.unlock(), { passive: true });
+    on(document, 'keydown', () => audio.unlock(), { passive: true });
   }
 
-  function updateRoastCounter() {
-    const cards = document.querySelectorAll(".roast-card");
-    const flipped = document.querySelectorAll(".roast-card.flipped").length;
-    if ($("roast-counter")) {
-      $("roast-counter").textContent = `${flipped} / ${cards.length} Roasts Exposed`;
-    }
-  }
+  // Sound indicator (always kept on)
+  on(soundBtn, 'click', () => {
+    if (!audio) return;
+    audio.toggle();
+    soundBtn.classList.add('is-on');
+    soundBtn.setAttribute('aria-pressed', 'true');
+    const label = soundBtn.querySelector('.ny-sound-label');
+    if (label) label.textContent = 'Sound On';
+    showToast('Sound is always on · gentle chimes enabled ✨', 2200);
+  });
 
-  function updateAwardCounter() {
-    const cards = document.querySelectorAll(".award-card");
-    const revealed = document.querySelectorAll(".award-card.revealed").length;
-    if ($("award-counter")) {
-      $("award-counter").textContent = `${revealed} / ${cards.length} Trophies Presented`;
+  // ACT I: Enter my little universe
+  on(enterBtn, 'click', (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    burstParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 18, ['✨', '⭐', '💗', '🌙']);
+    if (audio) audio.chime();
+    if (warpEl) {
+      warpEl.classList.remove('is-active');
+      void warpEl.offsetWidth;
+      warpEl.classList.add('is-active');
     }
-  }
+    state.entered = true;
+    persistLocal();
+    syncPython('entered', true);
 
-  // ------------------------------------------------------------------
-  // 2. OPENING ORBITAL COUNTDOWN & PORTAL TRANSITION
-  // ------------------------------------------------------------------
-  function runOpeningTeaser() {
-    const numEl = $("orbital-num");
-    const lblEl = $("orbital-label");
-    if (!numEl || !lblEl) return;
-    if (reducedMotion) {
-      numEl.textContent = "27";
-      lblEl.textContent = "READY";
+    setTimeout(() => {
+      root.classList.remove('ny-locked');
+      root.classList.add('ny-unlocked');
+      scrollToTop('instant');
+      updateScrollProgress();
+    }, 320);
+  });
+
+  // ACT II: Interactive Envelope
+  const openEnvelope = () => {
+    if (!envelopeEl || !envelopeScene || envelopeEl.classList.contains('is-open')) return;
+    const seal = envelopeEl.querySelector('.ny-wax-seal');
+    const rect = seal ? seal.getBoundingClientRect() : envelopeEl.getBoundingClientRect();
+    burstParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 20, ['💗', '✨', '💖', '🌸']);
+    if (audio) audio.envelopeOpen();
+    envelopeEl.classList.add('is-open');
+    envelopeScene.classList.add('has-opened');
+    syncEnvelopeSpace();
+    if (!state.envelopeOpened) {
+      state.envelopeOpened = true;
+      persistLocal();
+      syncPython('envelope_opened', true);
+    }
+  };
+  on(envelopeEl, 'click', openEnvelope);
+  on(envelopeEl, 'keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openEnvelope();
+    }
+  });
+
+  on(replayEnvBtn, 'click', (e) => {
+    e.stopPropagation();
+    if (!envelopeEl || !envelopeScene) return;
+    envelopeEl.classList.remove('is-open');
+    envelopeScene.classList.remove('has-opened');
+    syncEnvelopeSpace();
+  });
+
+  // ACT III: New Year 2027 Reveal with swift 3-2-1 pulse
+  let countdownBusy = false;
+  const triggerRevealSequence = (withCountdown = true) => {
+    if (!revealScene || countdownBusy) return;
+    if (!withCountdown) {
+      revealScene.classList.add('is-celebrating');
+      if (fireworks) fireworks.grandFinale();
       return;
     }
-    const seq = [
-      { n: "03", l: "STAND BY" },
-      { n: "02", l: "LOCKING IN" },
-      { n: "01", l: "IGNITION" },
-      { n: "27", l: "READY" }
-    ];
+
+    countdownBusy = true;
+    const steps = ['3', '2', '1'];
     let idx = 0;
-    const tick = () => {
-      numEl.textContent = seq[idx].n;
-      lblEl.textContent = seq[idx].l;
-      if (window.gsap) {
-        window.gsap.fromTo(numEl, { scale: 1.45, opacity: 0.3 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.7)" });
+    const runStep = () => {
+      if (idx < steps.length && countdownEl) {
+        countdownEl.textContent = steps[idx];
+        countdownEl.classList.remove('is-active');
+        void countdownEl.offsetWidth;
+        countdownEl.classList.add('is-active');
+        if (audio) audio.tick();
+        idx += 1;
+        setTimeout(runStep, 660);
+      } else {
+        if (countdownEl) countdownEl.classList.remove('is-active');
+        revealScene.classList.add('is-celebrating');
+        if (fireworks) fireworks.grandFinale();
+        if (!state.revealSeen) {
+          state.revealSeen = true;
+          persistLocal();
+          syncPython('reveal_seen', true);
+        }
+        countdownBusy = false;
       }
-      idx++;
-      if (idx < seq.length) setTimeout(tick, 950);
     };
-    tick();
-  }
+    runStep();
+  };
 
-  function enterMainExperience() {
-    const opening = $("opening");
-    const main = $("main-experience");
-    const flash = $("portal-flash");
-    const brand = $("hud-brand");
-    const sideNav = $("side-nav");
-
-    if (window.NYAudio) window.NYAudio.playReveal();
-
-    // Cinematic radial shockwave
-    if (flash && window.gsap && !reducedMotion) {
-      window.gsap.timeline()
-        .to(flash, { opacity: 0.85, scale: 1.15, duration: 0.32, ease: "power2.out" })
-        .to(flash, { opacity: 0, scale: 1.38, duration: 0.85, ease: "power3.out" });
-    } else if (flash && !reducedMotion) {
-      flash.style.transition = "opacity 0.55s ease, transform 0.65s ease";
-      flash.style.opacity = "0.75";
-      flash.style.transform = "scale(1.15)";
-      setTimeout(() => {
-        flash.style.opacity = "0";
-        flash.style.transform = "scale(1.3)";
-      }, 280);
+  on(goRevealBtn, 'click', () => {
+    if (revealScene) {
+      revealScene.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
+    setTimeout(() => triggerRevealSequence(true), 420);
+  });
 
-    if (opening) opening.classList.add("dismissed");
-    if (main) main.classList.add("active");
-    if (brand) brand.classList.add("visible");
-    if (sideNav) sideNav.classList.add("visible");
+  on(replayFwBtn, 'click', (e) => {
+    e.stopPropagation();
+    if (fireworks) fireworks.grandFinale();
+    const rect = e.currentTarget.getBoundingClientRect();
+    burstParticles(rect.left + rect.width / 2, rect.top, 16, ['✨', '🎆', '💛', '💗']);
+  });
 
-    window.scrollTo({ top: 0, behavior: "instant" });
+  on(goLetterBtn, 'click', (e) => {
+    e.stopPropagation();
+    const letterScene = root.querySelector('.ny-letter-scene');
+    if (letterScene) letterScene.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 
-    if (window.NYCanvas) {
-      window.NYCanvas.setAmbientRate(0.022);
-      setTimeout(() => window.NYCanvas.pulseWarp(), 140);
-      setTimeout(() => window.NYCanvas.burstFinale(7), 900);
+  // Tap/click anywhere inside the reveal sky to launch a firework
+  on(revealScene, 'click', (e) => {
+    if (e.target.closest('button')) return;
+    if (fireworks && revealScene.classList.contains('is-celebrating')) {
+      fireworks.launchAt(e.clientX, e.clientY);
     }
+  });
 
-    // Stagger hero elements with GSAP
-    if (window.gsap && !reducedMotion) {
-      window.gsap.from("#hero .hero-stagger", {
-        y: 36,
-        opacity: 0,
-        duration: 0.85,
-        stagger: 0.1,
-        ease: "power3.out",
-        delay: 0.25,
-        clearProps: "transform"
-      });
-    }
-  }
+  // Modals helper
+  const openModal = (modal) => {
+    if (!modal) return;
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+  };
+  const closeModal = (modal) => {
+    if (!modal) return;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+  };
 
-  function replayOpening() {
-    const opening = $("opening");
-    const brand = $("hud-brand");
-    const sideNav = $("side-nav");
-    if (opening) opening.classList.remove("dismissed");
-    if (brand) brand.classList.remove("visible");
-    if (sideNav) sideNav.classList.remove("visible");
-    window.scrollTo({ top: 0, behavior: "instant" });
-    runOpeningTeaser();
-  }
-
-  // ------------------------------------------------------------------
-  // 3. LIVE COUNTDOWN TO 2027 (switches to celebration at midnight!)
-  // ------------------------------------------------------------------
-  function startLiveCountdown() {
-    const cdText = $("cd-text");
-    if (!cdText) return;
-    const target = new Date("2027-01-01T00:00:00").getTime();
-
-    const update = () => {
-      const diff = target - Date.now();
-      if (diff <= 0) {
-        cdText.textContent = "IT'S 2027 • HAPPY NEW YEAR!";
-        return;
-      }
-      const d = Math.floor(diff / 86400000);
-      const h = Math.floor((diff % 86400000) / 3600000);
-      const m = Math.floor((diff % 3600000) / 60000);
-      const s = Math.floor((diff % 60000) / 1000);
-      const pad = (n) => String(n).padStart(2, "0");
-      cdText.textContent = d > 0
-        ? `2027 IN ${d}D ${pad(h)}H ${pad(m)}M ${pad(s)}S`
-        : `2027 IN ${pad(h)}:${pad(m)}:${pad(s)}`;
-    };
-    update();
-    setInterval(update, 1000);
-  }
-
-  // ------------------------------------------------------------------
-  // 4. SCROLL REVEALS & SPY NAV
-  // ------------------------------------------------------------------
-  function setupScrollEffects() {
-    const items = document.querySelectorAll(".reveal-item");
-
-    if (window.gsap && window.ScrollTrigger && !reducedMotion) {
-      window.gsap.registerPlugin(window.ScrollTrigger);
-      items.forEach((node) => {
-        node.classList.add("is-visible");
-        window.gsap.from(node, {
-          y: 28,
-          opacity: 0,
-          duration: 0.72,
-          ease: "power2.out",
-          clearProps: "transform,opacity",
-          scrollTrigger: {
-            trigger: node,
-            start: "top 88%",
-            once: true
-          }
-        });
-      });
-    } else if ("IntersectionObserver" in window && !reducedMotion) {
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((en) => {
-          if (en.isIntersecting) {
-            en.target.classList.add("is-visible");
-            io.unobserve(en.target);
-          }
-        });
-      }, { threshold: 0.12 });
-      items.forEach((n) => io.observe(n));
-    } else {
-      items.forEach((n) => n.classList.add("is-visible"));
-    }
-
-    // Active section dot tracking
-    const sections = ["hero", "appreciation", "roasts", "awards", "surprises", "finale"];
-    const dots = document.querySelectorAll(".nav-dot");
-    if ("IntersectionObserver" in window) {
-      const spy = new IntersectionObserver((entries) => {
-        entries.forEach((en) => {
-          if (en.isIntersecting) {
-            const id = en.target.id;
-            dots.forEach((d) => d.classList.toggle("active", d.dataset.target === id));
-          }
-        });
-      }, { threshold: 0.35 });
-      sections.forEach((id) => {
-        const sec = $(id);
-        if (sec) spy.observe(sec);
-      });
-    }
-    dots.forEach((d) => {
-      d.addEventListener("click", () => {
-        const sec = $(d.dataset.target);
-        if (sec) sec.scrollIntoView({ behavior: "smooth" });
-      });
-    });
-  }
-
-  // ------------------------------------------------------------------
-  // 5. MODALS & SURPRISES
-  // ------------------------------------------------------------------
-  function openModal(emoji, eyebrow, title, body) {
-    const backdrop = $("surprise-modal");
-    if (!backdrop) return;
-    $("modal-emoji").textContent = emoji;
-    $("modal-eyebrow").textContent = eyebrow;
-    $("modal-title").textContent = title;
-    $("modal-body").textContent = body;
-    backdrop.classList.add("open");
-    if (window.NYAudio) window.NYAudio.playSecret();
-    if (window.NYCanvas) window.NYCanvas.burstFinale(5);
-  }
-
-  function closeModal() {
-    const backdrop = $("surprise-modal");
-    if (backdrop) backdrop.classList.remove("open");
-  }
-
-  let lastQuoteIdx = -1;
-  function nextFunnyQuote() {
-    const qBox = $("quote-text");
-    if (!qBox) return;
-    let idx = Math.floor(Math.random() * FUNNY_QUOTES.length);
-    if (FUNNY_QUOTES.length > 1 && idx === lastQuoteIdx) {
-      idx = (idx + 1) % FUNNY_QUOTES.length;
-    }
-    lastQuoteIdx = idx;
-    qBox.classList.add("swap");
-    if (window.NYAudio) window.NYAudio.playQuote();
-    setTimeout(() => {
-      qBox.textContent = `"${FUNNY_QUOTES[idx]}"`;
-      qBox.classList.remove("swap");
-    }, 200);
-  }
-
-  // ------------------------------------------------------------------
-  // 6. WIRE CONTROLS & EASTER EGGS
-  // ------------------------------------------------------------------
-  function bindEvents() {
-    // Opening CTA
-    if ($("enter-btn")) $("enter-btn").addEventListener("click", enterMainExperience);
-
-    // Sound button (always kept on)
-    const soundBtn = $("sound-toggle");
-    if (soundBtn) {
-      soundBtn.classList.add("sound-on");
-      soundBtn.setAttribute("aria-pressed", "true");
-      soundBtn.addEventListener("click", () => {
-        if (window.NYAudio) window.NYAudio.toggle();
-        soundBtn.classList.add("sound-on");
-        soundBtn.setAttribute("aria-pressed", "true");
-        const lbl = $("sound-label");
-        if (lbl) lbl.textContent = "Sound On";
-        showToast("Sound is always on 🔊");
-      });
-    }
-
-    // Quick Firework HUD button & Hero / Finale buttons
-    ["hud-fireworks", "hero-fireworks-btn", "finale-fireworks-btn", "surprise-fireworks-btn"].forEach((id) => {
-      const btn = $(id);
-      if (btn) {
-        btn.addEventListener("click", () => {
-          if (window.NYCanvas) window.NYCanvas.burstFinale(id === "surprise-fireworks-btn" ? 12 : 8);
-          showToast(id === "surprise-fireworks-btn" ? "GRAND FINALE LAUNCHED! 🎆🔥" : "Fireworks launched! ✨");
-        });
-      }
-    });
-
-    // Top-left brand scroll top
-    if ($("hud-brand")) {
-      $("hud-brand").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
-    }
-
-    // Scroll cue
-    if ($("scroll-down-btn")) {
-      $("scroll-down-btn").addEventListener("click", () => {
-        if ($("appreciation")) $("appreciation").scrollIntoView({ behavior: "smooth" });
-      });
-    }
-
-    // Roasts Reveal All / Reset
-    if ($("reveal-all-roasts")) {
-      $("reveal-all-roasts").addEventListener("click", () => {
-        const cards = document.querySelectorAll(".roast-card");
-        const allOpen = Array.from(cards).every((c) => c.classList.contains("flipped"));
-        cards.forEach((c, idx) => {
-          setTimeout(() => {
-            c.classList.toggle("flipped", !allOpen);
-            updateRoastCounter();
-          }, idx * 75);
-        });
-        if (window.NYAudio) window.NYAudio.playFlip();
-        if (!allOpen && window.NYCanvas) window.NYCanvas.celebrateConfetti(48);
-        $("reveal-all-roasts").textContent = allOpen ? "Reveal All 🔥" : "Hide All Roasts";
-      });
-    }
-
-    // Awards Unveil All
-    if ($("reveal-all-awards")) {
-      $("reveal-all-awards").addEventListener("click", () => {
-        const cards = document.querySelectorAll(".award-card");
-        const allOpen = Array.from(cards).every((c) => c.classList.contains("revealed"));
-        cards.forEach((c, idx) => {
-          setTimeout(() => {
-            c.classList.toggle("revealed", !allOpen);
-            updateAwardCounter();
-          }, idx * 140);
-        });
-        if (!allOpen) {
-          if (window.NYAudio) window.NYAudio.playTrophy();
-          if (window.NYCanvas) window.NYCanvas.burstFinale(6);
-        }
-        $("reveal-all-awards").textContent = allOpen ? "Unveil All Winners 🏆" : "Reset Ceremony";
-      });
-    }
-
-    // Mysterious DO NOT PRESS Button
-    const mysteryBtn = $("mystery-btn");
-    if (mysteryBtn) {
-      let pressCount = 0;
-      mysteryBtn.addEventListener("click", () => {
-        pressCount++;
-        mysteryBtn.classList.remove("shake");
-        void mysteryBtn.offsetWidth;
-        mysteryBtn.classList.add("shake");
-        if (window.NYAudio) window.NYAudio.playPop();
-
-        const msg = CONFIG.mysteryMessage ||
-          "Okay, I knew you had zero impulse control and would press it immediately 😂 Here's the truth: you're genuinely one of the coolest, funniest humans I know. Don't tell anyone I said that.";
-
-        setTimeout(() => {
-          openModal(
-            pressCount > 1 ? "🚨" : "🤭",
-            pressCount > 1 ? "SERIAL BUTTON PRESSER DETECTED" : "YOU ACTUALLY PRESSED IT",
-            pressCount > 1 ? "Still can't resist, huh?" : "Busted — and rewarded! ✨",
-            msg
-          );
-        }, 280);
-      });
-    }
-
-    // Funny Quote Generator
-    if ($("next-quote-btn")) $("next-quote-btn").addEventListener("click", nextFunnyQuote);
-    if ($("copy-quote-btn")) {
-      $("copy-quote-btn").addEventListener("click", () => {
-        const text = $("quote-text") ? $("quote-text").textContent : "";
-        if (text) copyText(text, "Quote copied! Send it to the group chat 😂");
-      });
-    }
-
-    // Secret Wax-Seal Envelope
-    const env = $("secret-envelope");
-    if (env) {
-      const unlockEnv = () => {
-        const opening = !env.classList.contains("unlocked");
-        env.classList.toggle("unlocked");
-        if (opening) {
-          if (window.NYAudio) window.NYAudio.playSecret();
-          if (window.NYCanvas) {
-            const rect = env.getBoundingClientRect();
-            window.NYCanvas.celebrateConfetti(42, rect.left + rect.width / 2, rect.top);
-          }
-          showToast("Secret appreciation unlocked 💛");
-        }
-      };
-      env.addEventListener("click", unlockEnv);
-      env.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          unlockEnv();
-        }
-      });
-    }
-
-    // Hidden Easter Egg Star Icon (HUD + Footer)
-    ["easter-egg-hud", "easter-egg-footer"].forEach((id) => {
-      const btn = $(id);
-      if (btn) {
-        btn.addEventListener("click", () => {
-          const msg = CONFIG.easterEggMessage ||
-            "WHOA! You actually found the hidden star! ✨ Since you pay attention to details: may your 2027 be packed with main-character energy, ridiculous luck, late-night laughs, and zero Wi-Fi drops.";
-          openModal("🌌", "SECRET CONSTELLATION FOUND", "VIP Easter Egg Unlocked!", msg);
-        });
-      }
-    });
-
-    // Modal closing
-    if ($("modal-close-x")) $("modal-close-x").addEventListener("click", closeModal);
-    if ($("modal-ok-btn")) $("modal-ok-btn").addEventListener("click", closeModal);
-    if ($("surprise-modal")) {
-      $("surprise-modal").addEventListener("click", (e) => {
-        if (e.target.id === "surprise-modal") closeModal();
-      });
-    }
-
-    // Finale Replay & Share
-    if ($("replay-opening-btn")) $("replay-opening-btn").addEventListener("click", replayOpening);
-    if ($("share-btn")) {
-      $("share-btn").addEventListener("click", () => {
-        const shareUrl = CONFIG.shareUrl || window.location.href;
-        copyText(shareUrl, "Shareable link copied! Drop it in the chat 🚀");
-      });
-    }
-
-    // Keyboard Easter Egg: type "2027" anywhere for a mega fireworks barrage!
-    let keyBuffer = "";
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeModal();
-      if (e.key && e.key.length === 1) {
-        keyBuffer = (keyBuffer + e.key).slice(-4);
-        if (keyBuffer === "2027") {
-          keyBuffer = "";
-          if (window.NYCanvas) window.NYCanvas.burstFinale(14);
-          openModal("🎆", "SECRET CODE: 2027", "MEGA CELEBRATION ACTIVATED!", "You typed 2027 and unlocked the secret sky show! Wishing you the absolute wildest, happiest year ahead! ❤️");
-        }
+  if (secretModal) {
+    on(secretModal, 'click', (e) => {
+      if (e.target === secretModal || e.target.closest('[data-close-modal]')) {
+        closeModal(secretModal);
       }
     });
   }
 
-  // Boot everything cleanly
-  hydrateContent();
-  nextFunnyQuote();
-  startLiveCountdown();
-  runOpeningTeaser();
-  bindEvents();
-  setupScrollEffects();
-})();
+  on(window, 'keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeModal(secretModal);
+    }
+  });
+
+  // Secret #1: Tiny floating heart
+  on(secretHeartBtn, 'click', (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    burstParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 18, ['💗', '💖', '✨', '🌸']);
+    if (audio) audio.secretFound();
+    openModal(secretModal);
+    if (!state.secret1) {
+      state.secret1 = true;
+      persistLocal();
+      syncPython('secret_heart_found', true);
+      updateSecretHUD();
+      showToast('Secret 1 of 3 discovered 💗', 2600);
+      setTimeout(checkUnlockFinalSecret, 900);
+    }
+  });
+
+  // Secret #2: "One more surprise?"
+  on(surpriseBtn, 'click', (e) => {
+    if (!surprisePanel) return;
+    const isOpening = !surprisePanel.classList.contains('is-open');
+    surprisePanel.classList.toggle('is-open', isOpening);
+    if (isOpening) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      burstParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 20, ['✨', '💖', '🌙', '💛']);
+      if (audio) audio.secretFound();
+      if (!state.secret2) {
+        state.secret2 = true;
+        persistLocal();
+        syncPython('secret_button_found', true);
+        updateSecretHUD();
+        showToast('Secret 2 of 3 discovered ✨', 2600);
+        setTimeout(checkUnlockFinalSecret, 900);
+      }
+    }
+  });
+
+  on(hugBtn, 'click', (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    burstParticles(rect.left + rect.width / 2, rect.top, 26, ['🤍', '💗', '💖', '✨', '🥰']);
+    if (audio) audio.chime();
+    state.hugRedeemed = true;
+    persistLocal();
+    if (hugStatus && data && data.hug_redeemed) {
+      hugStatus.textContent = data.hug_redeemed;
+    }
+  });
+
+  // Final Interactive Heart
+  const whispers = (data && Array.isArray(data.heart_whispers) && data.heart_whispers.length)
+    ? data.heart_whispers
+    : ['Sent a heartbeat your way.', 'Always you, Tina.'];
+
+  if (state.heartTaps > 0 && finalCount) {
+    finalCount.textContent = `${state.heartTaps} ${state.heartTaps === 1 ? 'heartbeat' : 'heartbeats'} sent`;
+  }
+
+  on(finalHeartBtn, 'click', (e) => {
+    state.heartTaps += 1;
+    persistLocal();
+    const rect = e.currentTarget.getBoundingClientRect();
+    burstParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 22, ['❤️', '💗', '💖', '✨', '🌸']);
+    if (audio) audio.heartbeat();
+    finalHeartBtn.classList.remove('is-beating');
+    void finalHeartBtn.offsetWidth;
+    finalHeartBtn.classList.add('is-beating');
+    if (finalWhisper) {
+      finalWhisper.textContent = whispers[(state.heartTaps - 1) % whispers.length];
+    }
+    if (finalCount) {
+      finalCount.textContent = `${state.heartTaps} ${state.heartTaps === 1 ? 'heartbeat' : 'heartbeats'} sent`;
+    }
+  });
+
+  // Replay experience from start
+  on(replayAllBtn, 'click', () => {
+    scrollToTop('smooth');
+  });
+
+  // IntersectionObservers for scroll reveals + fireworks lifecycle + exploration tracking
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-in');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.14, rootMargin: '0px 0px -40px 0px' }
+  );
+
+  root.querySelectorAll('.ny-reveal').forEach((el) => revealObserver.observe(el));
+  cleanups.push(() => revealObserver.disconnect());
+
+  // Observe fireworks scene so it runs ONLY while visible
+  if (revealScene && fireworks) {
+    const fwObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            if (!state.revealSeen) {
+              triggerRevealSequence(false);
+              state.revealSeen = true;
+              persistLocal();
+              syncPython('reveal_seen', true);
+            } else {
+              revealScene.classList.add('is-celebrating');
+              fireworks.start(true);
+            }
+          } else {
+            fireworks.pause();
+          }
+        });
+      },
+      { threshold: 0.2 }
+    );
+    fwObserver.observe(revealScene);
+    cleanups.push(() => fwObserver.disconnect());
+  }
+
+  // Observe Letter & Finale to unlock Secret #3 naturally when Tina explores
+  const letterSceneEl = root.querySelector('.ny-letter-scene');
+  if (letterSceneEl) {
+    const letterObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          state.letterSeen = true;
+          persistLocal();
+          syncPython('letter_seen', true);
+          checkUnlockFinalSecret();
+          letterObserver.disconnect();
+        }
+      },
+      { threshold: 0.25 }
+    );
+    letterObserver.observe(letterSceneEl);
+    cleanups.push(() => letterObserver.disconnect());
+  }
+
+  if (finaleScene) {
+    const finaleObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          state.finaleSeen = true;
+          persistLocal();
+          syncPython('finale_seen', true);
+          checkUnlockFinalSecret();
+          finaleObserver.disconnect();
+        }
+      },
+      { threshold: 0.28 }
+    );
+    finaleObserver.observe(finaleScene);
+    cleanups.push(() => finaleObserver.disconnect());
+  }
+
+  // Complete unmount cleanup
+  return () => {
+    clearTimeout(toastTimer);
+    cleanups.forEach((fn) => fn());
+    if (sky) sky.destroy();
+    if (fireworks) fireworks.destroy();
+    if (audio) audio.destroy();
+    root.dataset.nyBound = 'false';
+  };
+}

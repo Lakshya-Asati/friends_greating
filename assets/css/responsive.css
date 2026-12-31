@@ -1,0 +1,144 @@
+/* ==========================================================================
+   RESPONSIVE LAYOUT — ANDROID, IPHONE & DESKTOP
+   Zero horizontal overflow & comfortable >= 44px touch targets
+   ========================================================================== */
+
+@media (max-width: 820px) {
+  .ny-timeline::before {
+    left: 20px;
+    transform: none;
+  }
+
+  .ny-memory-item,
+  .ny-memory-item:nth-child(even) {
+    width: 100%;
+    margin-left: 0;
+    padding: 0 0 32px 50px;
+    justify-content: flex-start;
+  }
+
+  .ny-memory-dot,
+  .ny-memory-item:nth-child(even) .ny-memory-dot {
+    left: 13px;
+    right: auto;
+    top: 24px;
+  }
+
+  .ny-memory-card {
+    max-width: 100%;
+  }
+
+  .ny-progress-rail {
+    right: 6px;
+    height: 110px;
+  }
+}
+
+@media (max-width: 600px) {
+  .ny-moon-wrap {
+    top: 24px;
+    right: 18px;
+    width: 84px;
+    height: 84px;
+  }
+
+  .ny-hud {
+    padding: 0 12px;
+  }
+
+  .ny-hud-pill {
+    padding: 7px 12px;
+    font-size: 0.72rem;
+    min-height: 38px;
+  }
+
+  .ny-sound-label {
+    display: none;
+  }
+
+  .ny-envelope-stage {
+    width: 92vw;
+    min-height: 240px;
+  }
+
+  .ny-envelope-scene.has-opened .ny-envelope-stage {
+    padding-top: 300px;
+  }
+
+  .ny-envelope.is-open {
+    transform: translate3d(0, 0, 0);
+  }
+
+  .ny-envelope.is-open .ny-env-letter {
+    transform: translate3d(0, -106%, 0) scale(1);
+  }
+
+  .ny-env-letter {
+    left: 1%;
+    right: 1%;
+    min-height: 88%;
+    height: auto;
+    padding: 16px 18px;
+  }
+
+  .ny-envelope-scene.has-opened .ny-envelope-actions {
+    margin-top: 28px;
+  }
+
+  .ny-letter-card {
+    border-radius: 22px;
+    padding: 28px 20px;
+  }
+
+  .ny-letter-card::before {
+    inset: 8px;
+    border-radius: 16px;
+  }
+
+  .ny-primary-cta,
+  .ny-glass-pill {
+    width: 100%;
+    max-width: 310px;
+  }
+
+  .ny-reveal-actions {
+    flex-direction: column;
+    width: 100%;
+    align-items: center;
+  }
+
+  .ny-floating-secret-heart {
+    right: 14px;
+    bottom: max(72px, calc(env(safe-area-inset-bottom) + 64px));
+    width: 44px;
+    height: 44px;
+  }
+
+  .st-key-ny_open_editor {
+    left: 12px !important;
+    bottom: max(12px, env(safe-area-inset-bottom)) !important;
+  }
+
+  .st-key-ny_open_editor button {
+    font-size: 11px !important;
+    padding: 5px 12px !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .ny-intro-greeting {
+    font-size: 2.55rem;
+  }
+
+  .ny-year-num {
+    font-size: 4.3rem;
+  }
+
+  .ny-envelope-scene.has-opened .ny-envelope-stage {
+    padding-top: 350px;
+  }
+
+  .ny-env-letter-line {
+    font-size: 1rem;
+  }
+}

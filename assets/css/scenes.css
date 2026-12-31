@@ -1,0 +1,1222 @@
+/* ==========================================================================
+   CINEMATIC SCENES:
+   Act I   — Midnight Intro Curtain
+   Act II  — Interactive 3D Envelope & Handwritten Prelude
+   Act III — 2027 New Year Fireworks Reveal
+   Act IV  — Personal Love Letter
+   Act V   — Secret Moments & Modals
+   Act VI  — Relationship Memory Timeline
+   Act VII — Breathtaking Final Screen
+   ========================================================================== */
+
+.ny-scene {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(78px, 11vh, 118px) clamp(20px, 5vw, 48px);
+}
+
+/* ==========================================================================
+   ACT I — INTRODUCTION EXPERIENCE
+   ========================================================================== */
+
+.ny-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 24px;
+  text-align: center;
+  transition: opacity 1.1s var(--ny-ease-cinematic), transform 1.2s var(--ny-ease-cinematic), visibility 1.2s ease;
+}
+
+.ny-root.ny-unlocked .ny-intro {
+  opacity: 0;
+  transform: scale(1.12);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.ny-intro-content {
+  position: relative;
+  z-index: 4;
+  max-width: 680px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ny-intro-kicker {
+  font-size: 0.72rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: rgba(243, 207, 166, 0.85);
+  margin-bottom: 22px;
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  animation: nyFadeUp 1.1s var(--ny-ease-cinematic) 0.25s forwards;
+}
+
+.ny-intro-greeting {
+  font-family: var(--ny-font-display);
+  font-size: clamp(2.8rem, 8.6vw, 5.8rem);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  margin: 0 0 22px;
+  color: var(--ny-glow-white);
+  text-shadow: 0 0 48px rgba(247, 183, 210, 0.36), 0 0 90px rgba(200, 182, 255, 0.18);
+  opacity: 0;
+  transform: translate3d(0, 22px, 0) scale(0.97);
+  animation: nyFadeUp 1.35s var(--ny-ease-cinematic) 0.65s forwards;
+}
+
+.ny-intro-heart {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 0.78em;
+  animation: nyHeartbeat 2.4s ease-in-out infinite 2s;
+  filter: drop-shadow(0 0 18px rgba(255, 130, 178, 0.7));
+}
+
+.ny-intro-sub {
+  font-family: var(--ny-font-display);
+  font-size: clamp(1.25rem, 3.2vw, 1.85rem);
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.45;
+  color: rgba(255, 240, 246, 0.86);
+  max-width: 520px;
+  margin: 0 0 42px;
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  animation: nyFadeUp 1.3s var(--ny-ease-cinematic) 1.55s forwards;
+}
+
+.ny-intro-cta-wrap {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.96);
+  animation: nyFadeUp 1.1s var(--ny-ease-cinematic) 2.35s forwards;
+}
+
+.ny-intro-sound-hint {
+  margin-top: 22px;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: rgba(255, 234, 242, 0.48);
+  opacity: 0;
+  animation: nyFadeUp 1s var(--ny-ease-cinematic) 2.95s forwards;
+}
+
+@keyframes nyFadeUp {
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes nyHeartbeat {
+  0%, 100% { transform: scale(1); }
+  14% { transform: scale(1.16); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.1); }
+  60% { transform: scale(1); }
+}
+
+/* Warp flash transition when entering the universe */
+.ny-warp-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 880;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 248, 242, 0.92) 0%, rgba(247, 183, 210, 0.5) 28%, rgba(200, 182, 255, 0.18) 60%, transparent 82%);
+  transform: scale(0.4);
+}
+
+.ny-warp-flash.is-active {
+  animation: nyWarpBurst 1.15s var(--ny-ease-cinematic) forwards;
+}
+
+@keyframes nyWarpBurst {
+  0% { opacity: 0; transform: scale(0.35); }
+  28% { opacity: 0.82; transform: scale(1.05); }
+  100% { opacity: 0; transform: scale(2.1); }
+}
+
+/* Journey container */
+.ny-journey {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+}
+
+/* Scroll reveal helper (GPU transform + opacity) */
+.ny-reveal {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition: opacity 0.95s var(--ny-ease-cinematic), transform 0.95s var(--ny-ease-cinematic);
+}
+
+.ny-reveal.is-in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* ==========================================================================
+   ACT II — INTERACTIVE 3D ENVELOPE
+   ========================================================================== */
+
+.ny-envelope-scene {
+  text-align: center;
+  padding-top: clamp(92px, 12vh, 130px);
+}
+
+.ny-envelope-title {
+  font-family: var(--ny-font-display);
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 400;
+  margin: 0 0 10px;
+  color: var(--ny-glow-white);
+}
+
+.ny-envelope-sub {
+  font-size: 0.92rem;
+  color: var(--ny-muted);
+  margin: 0 0 clamp(38px, 6vh, 62px);
+}
+
+.ny-envelope-stage {
+  position: relative;
+  width: min(440px, 90vw);
+  min-height: 310px;
+  padding-top: 0;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  perspective: 1200px;
+  transition: padding-top 0.85s var(--ny-ease-cinematic);
+}
+
+.ny-envelope-scene.has-opened .ny-envelope-stage {
+  padding-top: 290px;
+}
+
+.ny-envelope {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10.6;
+  max-width: 420px;
+  cursor: pointer;
+  isolation: isolate;
+  overflow: visible;
+  transition: transform 0.75s var(--ny-ease-cinematic);
+  animation: nyEnvelopeFloat 5.6s ease-in-out infinite;
+}
+
+.ny-envelope:hover:not(.is-open) {
+  transform: translate3d(0, -6px, 0) scale(1.02);
+}
+
+.ny-envelope.is-open {
+  animation: none;
+  cursor: default;
+  transform: translate3d(0, 0, 0);
+}
+
+@keyframes nyEnvelopeFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -10px, 0); }
+}
+
+/* Soft glow behind envelope */
+.ny-envelope-aura {
+  position: absolute;
+  inset: -18%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(247, 183, 210, 0.28) 0%, rgba(200, 182, 255, 0.14) 44%, transparent 72%);
+  filter: blur(20px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Back body */
+.ny-env-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  background: linear-gradient(155deg, #321647 0%, #1d0c30 60%, #150724 100%);
+  border: 1px solid rgba(247, 183, 210, 0.28);
+  box-shadow: 0 30px 70px rgba(4, 1, 14, 0.65), 0 0 40px rgba(247, 183, 210, 0.16);
+  z-index: 1;
+}
+
+/* Letter rising smoothly above all envelope elements */
+.ny-env-letter {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  bottom: 10%;
+  min-height: 82%;
+  height: auto;
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--ny-paper-top) 0%, var(--ny-paper-bottom) 100%);
+  color: var(--ny-ink);
+  padding: 20px 26px;
+  box-shadow: 0 22px 58px rgba(10, 3, 24, 0.55), 0 0 32px rgba(247, 183, 210, 0.2);
+  border: 1px solid rgba(232, 180, 160, 0.55);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: left;
+  overflow: visible;
+  transform: translate3d(0, 4%, 0) scale(0.92);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.65s var(--ny-ease-cinematic) 0s,
+    opacity 0.35s ease 0s,
+    z-index 0s linear 0.38s;
+}
+
+.ny-envelope.is-open .ny-env-letter {
+  z-index: 10;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, -104%, 0) scale(1);
+  transition:
+    transform 1.02s var(--ny-ease-cinematic) 0.42s,
+    opacity 0.55s ease 0.42s,
+    z-index 0s linear 0.4s;
+}
+
+.ny-env-letter::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: 9px;
+  border: 1px solid rgba(214, 140, 160, 0.28);
+  pointer-events: none;
+}
+
+.ny-env-letter-salutation {
+  font-family: var(--ny-font-script);
+  font-size: clamp(1.42rem, 3.6vw, 1.65rem);
+  font-weight: 600;
+  color: #6b2447;
+  margin: 0 0 6px;
+}
+
+.ny-env-letter-line {
+  font-family: var(--ny-font-script);
+  font-size: clamp(1.02rem, 2.5vw, 1.15rem);
+  line-height: 1.32;
+  color: var(--ny-ink);
+  margin: 0 0 5px;
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+  transition: opacity 0.7s ease, transform 0.7s var(--ny-ease-cinematic);
+}
+
+.ny-envelope.is-open .ny-env-letter-line:nth-child(2) { opacity: 1; transform: translate3d(0, 0, 0); transition-delay: 0.9s; }
+.ny-envelope.is-open .ny-env-letter-line:nth-child(3) { opacity: 1; transform: translate3d(0, 0, 0); transition-delay: 1.28s; }
+.ny-envelope.is-open .ny-env-letter-line:nth-child(4) { opacity: 1; transform: translate3d(0, 0, 0); transition-delay: 1.66s; }
+
+.ny-env-letter-sign {
+  font-family: var(--ny-font-sans);
+  font-size: 0.78rem;
+  font-style: italic;
+  color: var(--ny-ink-soft);
+  margin: 10px 0 0;
+  opacity: 0;
+  transition: opacity 0.8s ease 2.05s;
+}
+
+.ny-envelope.is-open .ny-env-letter-sign {
+  opacity: 1;
+}
+
+/* Front folded pocket (SVG triangle illusion with CSS clip-path) */
+.ny-env-front {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.ny-env-left,
+.ny-env-right,
+.ny-env-bottom {
+  position: absolute;
+  inset: 0;
+}
+
+.ny-env-left {
+  clip-path: polygon(0 0, 52% 54%, 0 100%);
+  background: linear-gradient(135deg, #431c55 0%, #2b1140 100%);
+}
+
+.ny-env-right {
+  clip-path: polygon(100% 0, 48% 54%, 100% 100%);
+  background: linear-gradient(225deg, #4b205c 0%, #2d1244 100%);
+}
+
+.ny-env-bottom {
+  clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+  background: linear-gradient(180deg, #562563 0%, #311447 100%);
+  border-top: 1px solid rgba(255, 214, 224, 0.16);
+}
+
+/* Top unfolding flap — rotates smoothly backward by 180deg behind envelope & letter */
+.ny-env-flap {
+  position: absolute;
+  inset: 0;
+  transform-origin: top center;
+  transform: perspective(1200px) rotateX(0deg);
+  transition:
+    transform 0.72s var(--ny-ease-cinematic) 0.12s,
+    z-index 0s linear 0.42s,
+    opacity 0.4s ease 0.12s;
+  z-index: 4;
+  pointer-events: none;
+  backface-visibility: visible;
+}
+
+.ny-env-flap-shape {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 50% 58%);
+  border-radius: 16px 16px 0 0;
+  background: linear-gradient(180deg, #6b2e6f 0%, #441b52 100%);
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
+}
+
+.ny-envelope.is-open .ny-env-flap {
+  transform: perspective(1200px) rotateX(180deg);
+  z-index: 0;
+  opacity: 0.72;
+  transition:
+    transform 0.82s var(--ny-ease-cinematic) 0s,
+    z-index 0s linear 0.36s,
+    opacity 0.48s ease 0.34s;
+}
+
+/* Wax Seal */
+.ny-wax-seal {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: 66px;
+  height: 66px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 34% 28%, #f08ca9 0%, #b83b68 48%, #771f43 100%);
+  border: 2px solid rgba(255, 228, 214, 0.55);
+  box-shadow:
+    inset 0 2px 6px rgba(255, 240, 232, 0.42),
+    inset 0 -4px 10px rgba(64, 10, 32, 0.48),
+    0 10px 26px rgba(0, 0, 0, 0.45),
+    0 0 24px rgba(247, 152, 190, 0.48);
+  transition: transform 0.5s var(--ny-ease-spring), opacity 0.45s ease;
+  animation: nySealPulse 2.8s ease-in-out infinite;
+}
+
+.ny-wax-seal svg {
+  width: 26px;
+  height: 26px;
+  fill: #fff2e8;
+  filter: drop-shadow(0 1px 2px rgba(90, 18, 44, 0.6));
+}
+
+.ny-envelope.is-open .ny-wax-seal {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(1.65);
+  pointer-events: none;
+}
+
+@keyframes nySealPulse {
+  0%, 100% { box-shadow: inset 0 2px 6px rgba(255, 240, 232, 0.42), inset 0 -4px 10px rgba(64, 10, 32, 0.48), 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 20px rgba(247, 152, 190, 0.4); }
+  50% { box-shadow: inset 0 2px 6px rgba(255, 240, 232, 0.5), inset 0 -4px 10px rgba(64, 10, 32, 0.48), 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 38px rgba(255, 178, 212, 0.78); }
+}
+
+.ny-envelope-actions {
+  margin-top: clamp(34px, 5vh, 52px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  transition: margin-top 0.8s var(--ny-ease-cinematic);
+}
+
+.ny-envelope-scene.has-opened .ny-envelope-actions {
+  margin-top: clamp(32px, 5vh, 46px);
+}
+
+.ny-envelope-cta {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  pointer-events: none;
+  transition: opacity 0.8s ease 1.9s, transform 0.8s var(--ny-ease-cinematic) 1.9s;
+}
+
+.ny-envelope-scene.has-opened .ny-envelope-cta {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+}
+
+.ny-link-subtle {
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  color: rgba(255, 232, 242, 0.52);
+  text-decoration: none;
+  padding: 6px 12px;
+  transition: color 0.25s ease;
+}
+
+.ny-link-subtle:hover {
+  color: var(--ny-pink);
+}
+
+/* ==========================================================================
+   ACT III — THE BIG 2027 NEW YEAR REVEAL
+   ========================================================================== */
+
+.ny-reveal-scene {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  text-align: center;
+  cursor: crosshair;
+}
+
+.ny-fireworks-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.ny-reveal-glow {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  width: min(92vw, 820px);
+  height: min(72vh, 620px);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 224, 178, 0.16) 0%, rgba(247, 152, 200, 0.12) 38%, rgba(168, 134, 245, 0.08) 62%, transparent 76%);
+  filter: blur(26px);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.ny-countdown-overlay {
+  position: relative;
+  z-index: 4;
+  font-family: var(--ny-font-display);
+  font-size: clamp(5rem, 18vw, 10rem);
+  font-weight: 300;
+  color: var(--ny-champagne);
+  text-shadow: 0 0 60px rgba(255, 214, 158, 0.8), 0 0 110px rgba(247, 152, 200, 0.45);
+  display: none;
+  pointer-events: none;
+}
+
+.ny-countdown-overlay.is-active {
+  display: block;
+  animation: nyCountdownPop 0.72s var(--ny-ease-cinematic) forwards;
+}
+
+@keyframes nyCountdownPop {
+  0% { opacity: 0; transform: scale(0.5); }
+  35% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 0; transform: scale(1.38); }
+}
+
+.ny-reveal-content {
+  position: relative;
+  z-index: 3;
+  max-width: 920px;
+  transform: scale(0.88);
+  opacity: 0;
+  transition: transform 1.25s var(--ny-ease-cinematic), opacity 1.1s ease;
+}
+
+.ny-reveal-scene.is-celebrating .ny-reveal-content {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.ny-year-wrap {
+  position: relative;
+  display: inline-block;
+  margin-bottom: 14px;
+}
+
+.ny-year-ring {
+  position: absolute;
+  inset: -18px -40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 230, 184, 0.16);
+  pointer-events: none;
+  animation: nyRingBreath 5s ease-in-out infinite alternate;
+}
+
+@keyframes nyRingBreath {
+  from { transform: scale(0.96); opacity: 0.45; }
+  to { transform: scale(1.04); opacity: 0.9; }
+}
+
+.ny-year-num {
+  font-family: var(--ny-font-display);
+  font-size: clamp(4.8rem, 19vw, 12.2rem);
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: 0.04em;
+  margin: 0;
+  background: linear-gradient(
+    110deg,
+    #fff6ec 0%,
+    #ffe2a8 22%,
+    #f7b7d2 45%,
+    #fff9f4 54%,
+    #e8b4a0 76%,
+    #c8b6ff 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 34px rgba(255, 212, 168, 0.45)) drop-shadow(0 0 72px rgba(247, 152, 200, 0.28));
+  animation: nyShimmer 6.5s linear infinite;
+}
+
+@keyframes nyShimmer {
+  0% { background-position: 0% center; }
+  100% { background-position: 220% center; }
+}
+
+.ny-reveal-headline {
+  font-family: var(--ny-font-display);
+  font-size: clamp(1.9rem, 5.4vw, 3.8rem);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1.14;
+  margin: 10px 0 16px;
+  color: var(--ny-glow-white);
+  text-shadow: 0 0 32px rgba(247, 183, 210, 0.4);
+}
+
+.ny-reveal-sub {
+  font-family: var(--ny-font-display);
+  font-size: clamp(1.22rem, 3.2vw, 1.85rem);
+  font-style: italic;
+  font-weight: 300;
+  color: rgba(255, 238, 244, 0.88);
+  margin: 0 auto 34px;
+  max-width: 600px;
+}
+
+.ny-reveal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.ny-tap-sky-hint {
+  margin-top: 22px;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 232, 202, 0.56);
+}
+
+/* ==========================================================================
+   ACT IV — PERSONAL LOVE LETTER
+   ========================================================================== */
+
+.ny-letter-scene {
+  padding-top: clamp(92px, 12vh, 140px);
+  padding-bottom: clamp(80px, 10vh, 120px);
+}
+
+.ny-letter-header {
+  text-align: center;
+  max-width: 640px;
+  margin-bottom: clamp(32px, 5vh, 52px);
+}
+
+.ny-section-title {
+  font-family: var(--ny-font-display);
+  font-size: clamp(2.1rem, 5.2vw, 3.5rem);
+  font-weight: 400;
+  line-height: 1.12;
+  margin: 0;
+  color: var(--ny-glow-white);
+  text-shadow: 0 0 34px rgba(200, 182, 255, 0.25);
+}
+
+.ny-letter-card {
+  position: relative;
+  width: 100%;
+  max-width: 740px;
+  padding: clamp(30px, 5.5vw, 62px) clamp(24px, 5.5vw, 64px);
+  border-radius: 28px;
+  background: linear-gradient(165deg, rgba(28, 14, 52, 0.72) 0%, rgba(18, 9, 36, 0.82) 100%);
+  border: 1px solid rgba(247, 183, 210, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 242, 0.14),
+    0 32px 96px rgba(3, 1, 12, 0.65),
+    0 0 60px rgba(200, 140, 220, 0.1);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+.ny-letter-card::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border-radius: 20px;
+  border: 1px solid rgba(243, 207, 166, 0.1);
+  pointer-events: none;
+}
+
+.ny-letter-salutation {
+  font-family: var(--ny-font-script);
+  font-size: clamp(2rem, 5vw, 2.7rem);
+  font-weight: 600;
+  color: var(--ny-pink);
+  margin: 0 0 22px;
+  text-shadow: 0 0 22px rgba(247, 183, 210, 0.3);
+}
+
+.ny-letter-p {
+  font-family: var(--ny-font-display);
+  font-size: clamp(1.18rem, 2.3vw, 1.38rem);
+  font-weight: 400;
+  line-height: 1.78;
+  color: rgba(255, 244, 240, 0.9);
+  margin: 0 0 22px;
+}
+
+.ny-letter-signature {
+  margin-top: 38px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(247, 183, 210, 0.18);
+  text-align: right;
+}
+
+.ny-sig-lead {
+  font-family: var(--ny-font-display);
+  font-style: italic;
+  font-size: 1.18rem;
+  color: rgba(255, 232, 240, 0.78);
+  margin: 0 0 4px;
+}
+
+.ny-sig-name {
+  font-family: var(--ny-font-script);
+  font-size: clamp(2rem, 5.2vw, 2.6rem);
+  font-weight: 600;
+  color: var(--ny-champagne);
+  margin: 0;
+  text-shadow: 0 0 22px rgba(255, 218, 178, 0.34);
+}
+
+/* Secret #2: "One more surprise?" */
+.ny-surprise-wrap {
+  margin-top: clamp(44px, 7vh, 66px);
+  width: 100%;
+  max-width: 680px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.ny-surprise-panel {
+  width: 100%;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transform: translate3d(0, 14px, 0) scale(0.97);
+  transition: max-height 0.95s var(--ny-ease-cinematic), opacity 0.7s ease, transform 0.8s var(--ny-ease-cinematic), margin-top 0.6s ease;
+}
+
+.ny-surprise-panel.is-open {
+  margin-top: 24px;
+  max-height: 760px;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.ny-secret-card {
+  position: relative;
+  padding: clamp(26px, 4.5vw, 38px);
+  border-radius: 24px;
+  background: linear-gradient(155deg, rgba(44, 18, 66, 0.76), rgba(20, 10, 42, 0.86));
+  border: 1px solid rgba(255, 214, 224, 0.34);
+  box-shadow: var(--ny-glass-highlight), 0 20px 64px rgba(0, 0, 0, 0.5), 0 0 42px rgba(247, 152, 200, 0.18);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.ny-secret-card-title {
+  font-family: var(--ny-font-display);
+  font-size: clamp(1.5rem, 3.6vw, 2.1rem);
+  font-weight: 500;
+  margin: 0 0 12px;
+  color: var(--ny-champagne);
+}
+
+.ny-secret-card-body {
+  font-size: 0.98rem;
+  line-height: 1.7;
+  color: rgba(255, 242, 246, 0.88);
+  margin: 0 0 18px;
+}
+
+.ny-tiny-notes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 18px 0 22px;
+}
+
+.ny-tiny-note {
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  background: rgba(247, 183, 210, 0.1);
+  border: 1px solid rgba(247, 183, 210, 0.24);
+  color: rgba(255, 238, 244, 0.9);
+}
+
+.ny-hug-status {
+  margin-top: 12px;
+  font-family: var(--ny-font-script);
+  font-size: 1.32rem;
+  color: var(--ny-pink);
+  min-height: 28px;
+}
+
+/* ==========================================================================
+   ACT V — RELATIONSHIP MEMORY TIMELINE
+   ========================================================================== */
+
+.ny-memories-scene {
+  padding-top: clamp(86px, 11vh, 130px);
+  padding-bottom: clamp(86px, 11vh, 130px);
+}
+
+.ny-memories-header {
+  text-align: center;
+  max-width: 650px;
+  margin-bottom: clamp(46px, 7vh, 72px);
+}
+
+.ny-memories-sub {
+  margin: 14px auto 0;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--ny-muted);
+}
+
+.ny-timeline {
+  position: relative;
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 12px 0;
+}
+
+.ny-timeline::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, transparent 0%, rgba(247, 183, 210, 0.45) 12%, rgba(200, 182, 255, 0.4) 88%, transparent 100%);
+}
+
+.ny-memory-item {
+  position: relative;
+  width: 50%;
+  padding: 0 42px 44px 0;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ny-memory-item:nth-child(even) {
+  margin-left: 50%;
+  padding: 0 0 44px 42px;
+  justify-content: flex-start;
+}
+
+.ny-memory-dot {
+  position: absolute;
+  top: 28px;
+  right: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffe6b8, #f7b7d2);
+  border: 2px solid #0d061f;
+  box-shadow: 0 0 18px rgba(247, 183, 210, 0.8);
+  z-index: 2;
+}
+
+.ny-memory-item:nth-child(even) .ny-memory-dot {
+  right: auto;
+  left: -7px;
+}
+
+.ny-memory-card {
+  width: 100%;
+  max-width: 410px;
+  text-align: left;
+  border-radius: 22px;
+  overflow: hidden;
+  background: linear-gradient(160deg, rgba(28, 14, 52, 0.68), rgba(16, 8, 34, 0.82));
+  border: 1px solid rgba(247, 183, 210, 0.2);
+  box-shadow: var(--ny-glass-highlight), 0 22px 58px rgba(4, 1, 12, 0.55);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.45s var(--ny-ease-cinematic), border-color 0.35s ease, box-shadow 0.45s ease;
+}
+
+.ny-memory-card:hover {
+  transform: translate3d(0, -6px, 0);
+  border-color: rgba(255, 224, 212, 0.48);
+  box-shadow: var(--ny-glass-highlight), 0 28px 72px rgba(4, 1, 12, 0.65), 0 0 36px rgba(247, 183, 210, 0.2);
+}
+
+.ny-memory-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10.5;
+  overflow: hidden;
+  background: #14082b;
+}
+
+.ny-memory-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.8s var(--ny-ease-cinematic);
+}
+
+.ny-memory-card:hover .ny-memory-media img {
+  transform: scale(1.05);
+}
+
+.ny-memory-body {
+  padding: 20px 22px 24px;
+}
+
+.ny-memory-label {
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ny-rosegold);
+  margin: 0 0 8px;
+}
+
+.ny-memory-title {
+  font-family: var(--ny-font-display);
+  font-size: 1.52rem;
+  font-weight: 500;
+  line-height: 1.22;
+  color: var(--ny-glow-white);
+  margin: 0 0 8px;
+}
+
+.ny-memory-caption {
+  font-size: 0.9rem;
+  line-height: 1.62;
+  color: rgba(255, 236, 244, 0.78);
+  margin: 0;
+}
+
+/* Secret #3: Hidden Explorer Message (blooms after exploring) */
+.ny-final-secret-slot {
+  width: 100%;
+  max-width: 720px;
+  margin: clamp(32px, 6vh, 64px) auto 0;
+  padding: 0 20px;
+  text-align: center;
+}
+
+.ny-final-secret-teaser {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  color: rgba(255, 232, 242, 0.56);
+  border: 1px dashed rgba(247, 183, 210, 0.28);
+  background: rgba(20, 10, 42, 0.36);
+}
+
+.ny-final-secret-revealed {
+  display: none;
+  animation: nyFadeUp 1.1s var(--ny-ease-cinematic) forwards;
+}
+
+.ny-final-secret-slot.is-unlocked .ny-final-secret-teaser {
+  display: none;
+}
+
+.ny-final-secret-slot.is-unlocked .ny-final-secret-revealed {
+  display: block;
+}
+
+/* ==========================================================================
+   ACT VI — FINAL SCREEN
+   ========================================================================== */
+
+.ny-finale-scene {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  text-align: center;
+  padding-top: clamp(92px, 12vh, 130px);
+  padding-bottom: clamp(110px, 14vh, 150px);
+  overflow: hidden;
+}
+
+.ny-finale-ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(circle at 50% 62%, rgba(247, 152, 200, 0.16) 0%, rgba(168, 132, 245, 0.08) 34%, transparent 66%);
+}
+
+.ny-finale-content {
+  position: relative;
+  z-index: 2;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ny-finale-headline {
+  font-family: var(--ny-font-display);
+  font-size: clamp(2.3rem, 6.2vw, 4.4rem);
+  font-weight: 400;
+  line-height: 1.12;
+  margin: 0 0 22px;
+  color: var(--ny-glow-white);
+  text-shadow: 0 0 42px rgba(247, 183, 210, 0.42);
+}
+
+.ny-finale-message {
+  font-family: var(--ny-font-display);
+  font-size: clamp(1.22rem, 3vw, 1.65rem);
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1.6;
+  color: rgba(255, 238, 244, 0.86);
+  max-width: 560px;
+  margin: 0 0 36px;
+}
+
+.ny-finale-closing {
+  font-family: var(--ny-font-display);
+  font-size: clamp(1.55rem, 4vw, 2.35rem);
+  font-weight: 500;
+  line-height: 1.38;
+  margin: 0 0 42px;
+  background: linear-gradient(120deg, #fff8f2, #ffd6e6 50%, #ffe6b8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Final interactive sculpted heart */
+.ny-final-heart-btn {
+  position: relative;
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(255, 152, 198, 0.22) 0%, rgba(200, 140, 240, 0.08) 54%, transparent 74%);
+  transition: transform 0.35s var(--ny-ease-spring);
+}
+
+.ny-final-heart-btn::before,
+.ny-final-heart-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(247, 183, 210, 0.26);
+  animation: nyHeartHalo 3.2s ease-out infinite;
+  pointer-events: none;
+}
+
+.ny-final-heart-btn::after {
+  animation-delay: 1.6s;
+}
+
+@keyframes nyHeartHalo {
+  0% { transform: scale(0.76); opacity: 0.78; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+
+.ny-final-heart-btn:hover {
+  transform: scale(1.08);
+}
+
+.ny-final-heart-btn:active {
+  transform: scale(0.94);
+}
+
+.ny-final-heart-btn svg {
+  width: 64px;
+  height: 64px;
+  filter: drop-shadow(0 0 26px rgba(255, 118, 172, 0.85));
+  animation: nyHeartbeat 2.2s ease-in-out infinite;
+}
+
+.ny-final-heart-btn.is-beating svg {
+  animation: nyHeartPop 0.55s var(--ny-ease-spring);
+}
+
+@keyframes nyHeartPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.36); }
+  100% { transform: scale(1); }
+}
+
+.ny-final-whisper {
+  margin: 18px 0 6px;
+  font-family: var(--ny-font-script);
+  font-size: 1.48rem;
+  color: var(--ny-pink);
+  min-height: 32px;
+}
+
+.ny-final-count {
+  font-size: 0.76rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 232, 242, 0.5);
+  margin: 0 0 36px;
+}
+
+/* ==========================================================================
+   MODALS (Secret Whisper Modal & Memory Lightbox)
+   ========================================================================== */
+
+.ny-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 940;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(5, 2, 14, 0.76);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.ny-modal-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ny-modal-box {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  max-height: 88vh;
+  overflow-y: auto;
+  border-radius: 26px;
+  padding: clamp(24px, 5vw, 38px);
+  background: linear-gradient(160deg, rgba(36, 16, 62, 0.94), rgba(16, 8, 34, 0.96));
+  border: 1px solid rgba(255, 214, 224, 0.34);
+  box-shadow: 0 32px 96px rgba(0, 0, 0, 0.65), 0 0 46px rgba(247, 152, 200, 0.2);
+  transform: translate3d(0, 20px, 0) scale(0.96);
+  transition: transform 0.45s var(--ny-ease-cinematic);
+  text-align: center;
+}
+
+.ny-modal-backdrop.is-open .ny-modal-box {
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.ny-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  color: rgba(255, 236, 244, 0.78);
+  background: rgba(255, 255, 255, 0.08);
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.ny-modal-close:hover {
+  background: rgba(247, 183, 210, 0.22);
+  color: #fff;
+}
+
+.ny-lightbox-img {
+  width: 100%;
+  max-height: 52vh;
+  object-fit: cover;
+  border-radius: 16px;
+  margin-bottom: 20px;
+  border: 1px solid rgba(247, 183, 210, 0.2);
+}
+
+.ny-modal-box--wide {
+  max-width: 640px;
+  text-align: left;
+}

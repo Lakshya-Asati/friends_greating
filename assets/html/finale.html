@@ -1,0 +1,35 @@
+<!-- ACT V: Final Screen -->
+<section class="ny-scene ny-finale-scene" aria-label="Final Message">
+  <div class="ny-finale-ambient" aria-hidden="true"></div>
+
+  <div class="ny-finale-content">
+    <p class="ny-eyebrow ny-reveal">FOR {{YEAR_LABEL}} AND BEYOND</p>
+    <h2 class="ny-finale-headline ny-reveal">{{FINALE_HEADLINE}} <span aria-hidden="true">✨</span></h2>
+    <p class="ny-finale-message ny-reveal">{{FINALE_MESSAGE}}</p>
+    <p class="ny-finale-closing ny-reveal">
+      {{FINALE_LINE_1}}<br>
+      {{FINALE_LINE_2}}
+    </p>
+
+    <button type="button" class="ny-final-heart-btn ny-reveal" data-action="final-heart" aria-label="Send good vibes">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <radialGradient id="nyHeartGrad" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#fef08a"/>
+            <stop offset="40%" stop-color="#c4b5fd"/>
+            <stop offset="85%" stop-color="#60a5fa"/>
+            <stop offset="100%" stop-color="#4338ca"/>
+          </radialGradient>
+        </defs>
+        <path fill="url(#nyHeartGrad)" d="M32 56s-22-13.2-22-28.4C10 18.8 16.8 12 24.6 12c4.4 0 7.4 2.4 7.4 2.4S35 12 39.4 12C47.2 12 54 18.8 54 27.6 54 42.8 32 56 32 56z"/>
+      </svg>
+    </button>
+
+    <p class="ny-final-whisper" aria-live="polite">{{FINALE_HEART_PROMPT}}</p>
+    <p class="ny-final-count"></p>
+
+    <button type="button" class="ny-glass-pill" data-action="replay-all">
+      <span>{{FINALE_REPLAY}}</span>
+    </button>
+  </div>
+</section>

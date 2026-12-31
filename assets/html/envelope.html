@@ -1,0 +1,48 @@
+<!-- ACT II: Interactive 3D Envelope -->
+<section class="ny-scene ny-envelope-scene" aria-label="Interactive Letter">
+  <div class="ny-reveal">
+    <p class="ny-eyebrow">{{ENVELOPE_EYEBROW}}</p>
+    <h2 class="ny-envelope-title">{{ENVELOPE_TITLE}}</h2>
+    <p class="ny-envelope-sub">{{ENVELOPE_HINT}}</p>
+  </div>
+
+  <div class="ny-envelope-stage ny-reveal">
+    <div class="ny-envelope" role="button" tabindex="0" aria-label="Open envelope">
+      <div class="ny-envelope-aura" aria-hidden="true"></div>
+      <div class="ny-env-back" aria-hidden="true"></div>
+
+      <article class="ny-env-letter">
+        <p class="ny-env-letter-salutation">{{ENVELOPE_SALUTATION}}</p>
+        {{ENVELOPE_LINES_HTML}}
+        <p class="ny-env-letter-sign">{{ENVELOPE_SIGNOFF}}</p>
+      </article>
+
+      <div class="ny-env-front" aria-hidden="true">
+        <div class="ny-env-left"></div>
+        <div class="ny-env-right"></div>
+        <div class="ny-env-bottom"></div>
+      </div>
+
+      <div class="ny-env-flap" aria-hidden="true">
+        <div class="ny-env-flap-shape"></div>
+      </div>
+
+      <div class="ny-wax-seal" aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="ny-envelope-actions">
+    <div class="ny-envelope-cta">
+      <button type="button" class="ny-primary-cta" data-action="go-reveal">
+        <span>{{ENVELOPE_CTA}}</span>
+      </button>
+    </div>
+    <button type="button" class="ny-link-subtle" data-action="replay-envelope">
+      {{ENVELOPE_REPLAY}}
+    </button>
+  </div>
+</section>
